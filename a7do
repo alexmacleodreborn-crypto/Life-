@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""
+A7DO - Main Entry Point
+A Life-like AI Simulation System
+"""
+
+import sys
+import argparse
+from pathlib import Path
+
+# Add the project directory to the path
+project_root = Path(__file__).resolve().parent / "A7DO_PROJECT_LIFE-main"
+sys.path.insert(0, str(project_root))
+
+def run_simulation():
+    """Run the main A7DO simulation"""
+    from bootstrap.run import run as bootstrap_run
+    print("🚀 Starting A7DO Simulation...")
+    bootstrap_run()
+
+def run_dashboard():
+    """Run the A7DO introspection dashboard"""
+    import subprocess
+    print("🎛️  Starting A7DO Dashboard...")
+    dashboard_path = project_root / "run_dashboard.py"
+    subprocess.run([sys.executable, str(dashboard_path)])
+
+def run_simulation_steps(steps=10):
+    """Run simulation for a specified number of steps"""
+    print(f"⏱️  Running A7DO for {steps} steps...")
+    from bootstrap.seed_init import initialize_seed
+    from life_loop import LifeLoop
+    from time import WorldTime
+    from world_state import WorldState
+    
+    # Initialize the system
+    core = initialize_seed()
+    world_time = WorldTime()
+    world_state = WorldState()
+    life = LifeLoop(world_time, world_state)
+    
+    # Run simulation steps
+    for i in range(steps):
+        life.tick()
+        print(f"Step {i+1}/{steps} completed")
+        print(f"  Energy: {life.energy.level()}")
+        print(f"  Internal Time: {life.internal_time}")
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="A7DO - A Life-like AI Simulation System",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  a7do                    Run basic simulation
+  a7do --dashboard        Run the introspection dashboard
+  a7do --steps 20         Run 20 simulation steps
+  a7do --help             Show this help message
+        """
+    )
+    
+    parser.add_argument(
+        "--dashboard", "-d",
+        action="store_true",
+        help="Launch the Streamlit dashboard"
+    )
+    
+    parser.add_argument(
+        "--steps", "-s",
+        type=int,
+        default=None,
+        help="Run simulation for specified number of steps"
+    )
+    
+    parser.add_argument(
+        "--version", "-v",
+        action="version",
+        version="A7DO 0.1.0"
+    )
+    
+    args = parser.parse_args()
+    
+    if args.dashboard:
+        run_dashboard()
+    elif args.steps is not None:
+        run_simulation_steps(args.steps)
+    else:
+        run_simulation()
+
+if __name__ == "__main__":
+    main()
